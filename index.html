@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Crypto Dashboard 💰</title>
+  <meta name="description" content="Live crypto prices for Bitcoin, Ethereum and Solana. Dark-themed dashboard with auto-refresh via CoinGecko API." />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <h1>Crypto Dashboard 💰</h1>
+      <div id="status" role="status" aria-live="polite">Loading…</div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="controls">
+      <div class="last-updated">Last update: <span id="lastUpdated">—</span></div>
+      <button id="refreshBtn" class="btn">Refresh now</button>
+    </section>
+
+    <section id="coins" class="cards" aria-live="polite" aria-label="Cryptocurrency prices">
+      <!-- Cards will be injected here -->
+    </section>
+
+    <footer class="footer">
+      <p>Data from <a href="https://www.coingecko.com" target="_blank" rel="noopener noreferrer">CoinGecko</a>. Updates every 60s.</p>
+    </footer>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
