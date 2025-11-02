@@ -6,6 +6,7 @@ const coinsContainer = document.getElementById('coins');
 const statusEl = document.getElementById('status');
 const lastUpdatedEl = document.getElementById('lastUpdated');
 const refreshBtn = document.getElementById('refreshBtn');
+const tableContainer = document.getElementById('tableContainer');
 
 function fmtPrice(n){
   return n >= 1 ? n.toLocaleString('en-US', {style:'currency', currency:'USD', maximumFractionDigits:2}) : n.toLocaleString('en-US', {style:'currency', currency:'USD', maximumFractionDigits:6});
@@ -38,6 +39,7 @@ function renderSkeleton(){
 async function fetchPrices(){
   try{
     statusEl.textContent = 'Fetching latest prices…';
+    tableContainer && tableContainer.classList.add('updating');
     const url = `${API}?vs_currency=usd&ids=${COINS.join(',')}&order=market_cap_desc&per_page=100&page=1&sparkline=false`;
     const res = await fetch(url, {cache:'no-store'});
     if(!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -49,6 +51,8 @@ async function fetchPrices(){
   }catch(err){
     console.error('Fetch error', err);
     statusEl.textContent = 'Error fetching prices — retrying in 60s';
+  } finally {
+    tableContainer && tableContainer.classList.remove('updating');
   }
 }
 
@@ -72,6 +76,12 @@ function updateUI(data){
     capEl.textContent = `$${fmtNumber(Math.round(coin.market_cap))}`;
     nameCell.textContent = coin.name;
     symCell.textContent = coin.symbol.toUpperCase();
+
+    // trigger fade-in on refresh
+    el.classList.remove('refreshed');
+    // force reflow to restart animation
+    void el.offsetWidth;
+    el.classList.add('refreshed');
   });
 }
 

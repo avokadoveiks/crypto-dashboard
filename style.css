@@ -1,11 +1,12 @@
 /* Dark theme variables */
 :root{
   --bg: #0a0a0a;
+  --bg2: #121212;
   --panel: #0f0f13;
   --muted: #9aa0b4;
   --accent: #6c63ff;
-  --positive: #3fe37b;
-  --negative: #ff6b6b;
+  --positive: #00ffcc; /* green-cyan glow */
+  --negative: #ff3366; /* premium red */
   --glass: rgba(255,255,255,0.03);
 }
 
@@ -14,7 +15,7 @@ html,body{height:100%}
 body{
   margin:0;
   font-family:Inter, system-ui, -apple-system, Segoe UI, Roboto, 'Helvetica Neue', Arial;
-  background:linear-gradient(180deg,var(--bg), #050505 120%);
+  background:linear-gradient(180deg,var(--bg), var(--bg2) 120%);
   color:#e6eef8;
   -webkit-font-smoothing:antialiased;
   -moz-osx-font-smoothing:grayscale;
@@ -39,18 +40,22 @@ body{
 .controls{
   display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;
 }
+.last-updated{color:var(--muted);letter-spacing:0.2px}
+.last-updated #lastUpdated{color:#e6eef8;font-variant-numeric:tabular-nums}
 .btn{
   background:linear-gradient(180deg,var(--accent), #5a50e6);
   color:white;border:0;padding:10px 14px;border-radius:8px;cursor:pointer;font-weight:600;
   box-shadow:0 6px 18px rgba(108,99,255,0.12);
 }
+.btn:hover{filter:brightness(1.05)}
 .btn:active{transform:translateY(1px)}
 
 .table-wrap{margin-bottom:12px}
 .table-container{overflow:auto;border-radius:12px;border:1px solid rgba(255,255,255,0.03);background:var(--panel)}
 .coins-table{width:100%;border-collapse:collapse;min-width:560px}
-.coins-table thead th{position:sticky;top:0;background:linear-gradient(180deg,rgba(255,255,255,0.02),rgba(255,255,255,0.01));padding:12px 16px;text-align:left;color:var(--muted);font-size:0.9rem;border-bottom:1px solid rgba(255,255,255,0.03)}
+.coins-table thead th{position:sticky;top:0;background:linear-gradient(180deg,rgba(255,255,255,0.02),rgba(255,255,255,0.01));padding:12px 16px;text-align:left;color:var(--muted);font-size:0.9rem;border-bottom:1px solid rgba(255,255,255,0.03);backdrop-filter:saturate(120%) blur(4px)}
 .coins-table tbody td{padding:14px 16px;border-bottom:1px solid rgba(255,255,255,0.02)}
+.coins-table tbody td{transition:color 160ms ease, opacity 160ms ease}
 .coin-cell{display:flex;flex-direction:column}
 .coin-name{font-weight:700}
 .coin-symbol{color:var(--muted);font-size:0.85rem}
@@ -58,8 +63,8 @@ body{
 .change{font-weight:700}
 .marketcap{color:var(--muted);font-size:0.9rem}
 
-.positive{color:var(--positive)}
-.negative{color:var(--negative)}
+.positive{color:var(--positive);text-shadow:0 0 8px rgba(0,255,204,0.35)}
+.negative{color:var(--negative);text-shadow:0 0 8px rgba(255,51,102,0.35)}
 
 .footer{margin-top:28px;color:var(--muted);font-size:0.9rem}
 .footer a{color:var(--accent)}
@@ -76,3 +81,25 @@ body{
 
 /* Utility */
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+
+/* Updating glow on table container */
+.table-container{
+  transition: box-shadow 220ms ease, border-color 220ms ease;
+}
+.table-container.updating{
+  border-color: rgba(0,255,204,0.35);
+  box-shadow: 0 0 0 1px rgba(0,255,204,0.25), 0 0 18px rgba(0,255,204,0.18);
+  animation: glowPulse 1.6s ease-in-out infinite alternate;
+}
+
+@keyframes glowPulse{
+  from{ box-shadow: 0 0 0 1px rgba(0,255,204,0.18), 0 0 10px rgba(0,255,204,0.12); }
+  to{   box-shadow: 0 0 0 1px rgba(0,255,204,0.35), 0 0 24px rgba(0,255,204,0.24); }
+}
+
+/* Fade-in animation for refreshed rows */
+.refreshed{ animation: fadeInSoft 420ms ease; }
+@keyframes fadeInSoft{
+  from{ opacity:0.35; }
+  to{ opacity:1; }
+}
