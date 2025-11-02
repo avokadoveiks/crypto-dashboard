@@ -7,6 +7,7 @@ const statusEl = document.getElementById('status');
 const lastUpdatedEl = document.getElementById('lastUpdated');
 const refreshBtn = document.getElementById('refreshBtn');
 const tableContainer = document.getElementById('tableContainer');
+let pulseTimeout = null;
 
 function fmtPrice(n){
   return n >= 1 ? n.toLocaleString('en-US', {style:'currency', currency:'USD', maximumFractionDigits:2}) : n.toLocaleString('en-US', {style:'currency', currency:'USD', maximumFractionDigits:6});
@@ -39,7 +40,12 @@ function renderSkeleton(){
 async function fetchPrices(){
   try{
     statusEl.textContent = 'Fetching latest prices…';
-    tableContainer && tableContainer.classList.add('updating');
+    if (tableContainer) {
+      tableContainer.classList.add('updating');
+      tableContainer.classList.add('pulse');
+      if (pulseTimeout) clearTimeout(pulseTimeout);
+      pulseTimeout = setTimeout(() => tableContainer.classList.remove('pulse'), 1000);
+    }
     const url = `${API}?vs_currency=usd&ids=${COINS.join(',')}&order=market_cap_desc&per_page=100&page=1&sparkline=false`;
     const res = await fetch(url, {cache:'no-store'});
     if(!res.ok) throw new Error(`HTTP ${res.status}`);
