@@ -14,26 +14,25 @@ function fmtNumber(n){
   return n.toLocaleString('en-US');
 }
 
-function createCard(id){
-  const el = document.createElement('article');
-  el.className = 'card';
-  el.id = `coin-${id}`;
-  el.innerHTML = `
-    <div>
-      <div class="coin-name"><div class="coin-title"><strong class="name">${id}</strong><div class="coin-symbol">${id.toUpperCase()}</div></div></div>
-      <div class="price" aria-live="polite">—</div>
-    </div>
-    <div class="meta">
-      <div class="change">—</div>
-      <div class="marketcap">—</div>
-    </div>
+function createRow(id){
+  const tr = document.createElement('tr');
+  tr.id = `coin-${id}`;
+  tr.innerHTML = `
+    <td class="coin-cell">
+      <div class="coin-name">${id}</div>
+      <div class="coin-symbol">${id.toUpperCase()}</div>
+    </td>
+    <td class="price">—</td>
+    <td class="change">—</td>
+    <td class="marketcap">—</td>
   `;
-  return el;
+  return tr;
 }
 
 function renderSkeleton(){
-  coinsContainer.innerHTML = '';
-  COINS.forEach(c => coinsContainer.appendChild(createCard(c)));
+  const tbody = document.querySelector('#coinsTable tbody');
+  tbody.innerHTML = '';
+  COINS.forEach(c => tbody.appendChild(createRow(c)));
 }
 
 async function fetchPrices(){
@@ -61,20 +60,18 @@ function updateUI(data){
     const priceEl = el.querySelector('.price');
     const changeEl = el.querySelector('.change');
     const capEl = el.querySelector('.marketcap');
+    const nameCell = el.querySelector('.coin-name');
+    const symCell = el.querySelector('.coin-symbol');
 
     priceEl.textContent = fmtPrice(coin.current_price);
-    const change = coin.price_change_percentage_24h;
-    changeEl.textContent = `${change ? change.toFixed(2) : '0.00'}%`;
+    const change = coin.price_change_percentage_24h || 0;
+    changeEl.textContent = `${change.toFixed(2)}%`;
     changeEl.classList.remove('positive','negative');
     if(change >= 0) changeEl.classList.add('positive'); else changeEl.classList.add('negative');
 
-    capEl.textContent = `MCap: $${fmtNumber(Math.round(coin.market_cap))}`;
-
-    // also update the name nicely
-    const nameEl = el.querySelector('.name');
-    const symbolEl = el.querySelector('.coin-symbol');
-    nameEl.textContent = coin.name;
-    symbolEl.textContent = coin.symbol.toUpperCase();
+    capEl.textContent = `$${fmtNumber(Math.round(coin.market_cap))}`;
+    nameCell.textContent = coin.name;
+    symCell.textContent = coin.symbol.toUpperCase();
   });
 }
 
